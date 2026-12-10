@@ -4,8 +4,11 @@ A single-file mobile web app for toddler clapping rhythms.
 
 ## What it does
 
-- **Clap Together** — a bouncing star moves across big "Clap" and "Open" tiles in time with the beat, so a grown-up and toddler can clap along. Choose from five patterns (2/4, 3/4 and 4/4), two speeds (58 or 76 BPM), and toggle the soft "da" sound or all sound.
-- **Magic Pad** — tap anywhere for warm drum notes and colorful ripples.
+A bouncing star moves across big "Clap" and "Open" tiles in time with a slow, steady beat, so a grown-up and toddler can clap along.
+
+- **Play** starts and pauses the beat.
+- **New** picks a different clapping rhythm at random.
+- The sound buttons turn the soft "da" on open beats, or all sound, on and off.
 
 ## Running it
 

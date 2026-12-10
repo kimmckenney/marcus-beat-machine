@@ -77,33 +77,6 @@
       font-weight: 600;
     }
 
-    .mode-tabs {
-      display: flex;
-      background: #EFE7DA;
-      padding: 5px;
-      border-radius: 16px;
-      gap: 6px;
-    }
-
-    .mode-tab {
-      flex: 1;
-      border: none;
-      background: transparent;
-      padding: 12px 10px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .mode-tab.active {
-      background: var(--card);
-      color: var(--text);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
-    }
-
     .hidden {
       display: none !important;
     }
@@ -195,8 +168,9 @@
     }
 
     .tile-icon {
-      width: 72px;
-      height: 72px;
+      width: 100%;
+      max-width: 104px;
+      aspect-ratio: 1;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -262,8 +236,22 @@
       transition: transform 0.12s ease, background 0.15s ease;
     }
 
-    .btn-play:active {
+    .btn-play:active,
+    .btn-new:active {
       transform: scale(0.97);
+    }
+
+    .btn-new {
+      border: none;
+      border-radius: 20px;
+      padding: 18px 26px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--accent);
+      box-shadow: 0 8px 20px rgba(90, 103, 216, 0.3);
+      cursor: pointer;
+      transition: transform 0.12s ease;
     }
 
     .btn-play.playing {
@@ -273,7 +261,7 @@
 
     .controls-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr;
       gap: 10px;
     }
 
@@ -320,95 +308,9 @@
       color: #FFFFFF;
     }
 
-    .patterns-card {
-      background: var(--card);
-      border-radius: 22px;
-      padding: 14px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .pattern-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-    }
-
-    .pattern-btn {
-      border: 2px solid #EFE7DA;
-      background: #FAF6F0;
-      color: var(--text);
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 0.92rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .pattern-btn.active {
-      background: #2D2A32;
-      border-color: #2D2A32;
-      color: #FFFFFF;
-    }
-
-    .pad-stage {
-      flex: 1;
-      min-height: 400px;
-      background: linear-gradient(135deg, #FFF0E5 0%, #E6F8F6 50%, #F2EEFF 100%);
-      border-radius: 28px;
-      box-shadow: var(--shadow);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      touch-action: none;
-      cursor: pointer;
-    }
-
-    .pad-hint {
-      text-align: center;
-      pointer-events: none;
-      padding: 20px;
-    }
-
-    .pad-hint h2 {
-      margin: 0;
-      font-size: 1.5rem;
-      color: var(--text);
-    }
-
-    .pad-hint p {
-      margin: 6px 0 0;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .ripple {
-      position: absolute;
-      border-radius: 50%;
-      transform: translate(-50%, -50%) scale(0.2);
-      opacity: 0.85;
-      pointer-events: none;
-      animation: rippleAnim 0.7s ease-out forwards;
-    }
-
-    @keyframes rippleAnim {
-      to {
-        transform: translate(-50%, -50%) scale(2.8);
-        opacity: 0;
-      }
-    }
-
     @media (max-width: 520px) {
       .tile { min-height: 120px; padding: 12px 4px; }
-      .tile-icon { width: 56px; height: 56px; }
       .tile-label { font-size: 0.9rem; }
-      .controls-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -418,11 +320,6 @@
       <h1>Little Beat</h1>
       <p>Marcus's Magic Beat Machine</p>
     </header>
-
-    <div class="mode-tabs">
-      <button class="mode-tab active" id="tabRhythm" type="button">Clap Together</button>
-      <button class="mode-tab" id="tabPad" type="button">Magic Pad</button>
-    </div>
 
     <section id="rhythmView" style="display:flex; flex-direction:column; gap:14px;">
       <div class="stage-card">
@@ -438,24 +335,13 @@
 
         <div class="play-row">
           <button class="btn-play" id="playBtn" type="button">Play</button>
+          <button class="btn-new" id="newBtn" type="button">New</button>
         </div>
-      </div>
-
-      <div class="patterns-card">
-        <div class="control-title">Clapping Patterns</div>
-        <div class="pattern-list" id="patternList"></div>
       </div>
 
       <div class="controls-grid">
         <div class="control-box">
-          <div class="control-title">Speed</div>
-          <div class="pill-group">
-            <button class="pill active" id="speedSlow" type="button">Slow (58)</button>
-            <button class="pill" id="speedMed" type="button">Medium (76)</button>
-          </div>
-        </div>
-        <div class="control-box">
-          <div class="control-title">Sound Options</div>
+          <div class="control-title">Sound</div>
           <div class="pill-group">
             <button class="pill active" id="toggleDa" type="button">Soft "Da": ON</button>
             <button class="pill active" id="toggleSound" type="button">Sound: ON</button>
@@ -464,12 +350,6 @@
       </div>
     </section>
 
-    <section id="padView" class="pad-stage hidden">
-      <div class="pad-hint">
-        <h2>Tap Anywhere!</h2>
-        <p>Warm drums and colorful ripples</p>
-      </div>
-    </section>
   </div>
 
   <script>
@@ -481,34 +361,49 @@
       { id: 'steady', name: 'Steady Claps (4/4)', beats: ['clap', 'clap', 'clap', 'clap'] }
     ];
 
+    // One hand, drawn palm + four fingers + thumb. Drawn twice: a thick dark
+    // layer for the outline, then a fill layer on top.
+    const HAND_SHAPES = `
+          <rect x="8" y="28" width="25" height="24" rx="9"/>
+          <rect x="8.5" y="10" width="5" height="26" rx="2.5"/>
+          <rect x="14.9" y="6" width="5" height="30" rx="2.5"/>
+          <rect x="21.3" y="9" width="5" height="27" rx="2.5"/>
+          <rect x="27.7" y="15" width="5" height="21" rx="2.5"/>
+          <rect x="3" y="28" width="6.5" height="18" rx="3.25" transform="rotate(-35 9 44)"/>`;
+
+    function hand(fill, stroke) {
+      return `<g fill="${stroke}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round">${HAND_SHAPES}</g>
+          <g fill="${fill}">${HAND_SHAPES}</g>`;
+    }
+
     const CLAP_SVG = `
       <svg viewBox="0 0 80 80" fill="none">
         <g class="sparkles" stroke="#FF6B57" stroke-width="3.5" stroke-linecap="round">
-          <line x1="40" y1="8" x2="40" y2="16"/>
-          <line x1="22" y1="14" x2="27" y2="20"/>
-          <line x1="58" y1="14" x2="53" y2="20"/>
+          <line x1="40" y1="6" x2="40" y2="14"/>
+          <line x1="24" y1="10" x2="28" y2="17"/>
+          <line x1="56" y1="10" x2="52" y2="17"/>
         </g>
         <g class="hand-left" style="transition: transform 0.1s ease;">
-          <path d="M16 48C14 40 19 28 26 25C29 24 32 27 33 32L36 45C37 52 33 60 25 60C19 60 17 54 16 48Z" fill="#FF9F7A" stroke="#A82C1D" stroke-width="3" stroke-linejoin="round"/>
+          <g transform="translate(12,22) scale(0.8) rotate(15 12 30)">${hand('#FFC9A8', '#A82C1D')}</g>
         </g>
         <g class="hand-right" style="transition: transform 0.1s ease;">
-          <path d="M64 48C66 40 61 28 54 25C51 24 48 27 47 32L44 45C43 52 47 60 55 60C61 60 63 54 64 48Z" fill="#FF9F7A" stroke="#A82C1D" stroke-width="3" stroke-linejoin="round"/>
+          <g transform="translate(68,22) scale(-0.8,0.8) rotate(15 12 30)">${hand('#FFC9A8', '#A82C1D')}</g>
         </g>
       </svg>`;
 
     const OPEN_SVG = `
       <svg viewBox="0 0 80 80" fill="none">
         <g class="open-left" style="transition: transform 0.15s ease;">
-          <path d="M26 56C17 56 12 48 12 39C12 31 16 26 20 26C23 26 25 30 25 35L26 42L31 32C33 29 36 30 36 34L33 48C32 53 29 56 26 56Z" fill="#7CE0D6" stroke="#1D6E69" stroke-width="3" stroke-linejoin="round"/>
+          <g transform="translate(30,16) scale(-0.9,0.9)">${hand('#A6EDE5', '#1D6E69')}</g>
         </g>
         <g class="open-right" style="transition: transform 0.15s ease;">
-          <path d="M54 56C63 56 68 48 68 39C68 31 64 26 60 26C57 26 55 30 55 35L54 42L49 32C47 29 44 30 44 34L47 48C48 53 51 56 54 56Z" fill="#7CE0D6" stroke="#1D6E69" stroke-width="3" stroke-linejoin="round"/>
+          <g transform="translate(50,16) scale(0.9)">${hand('#A6EDE5', '#1D6E69')}</g>
         </g>
       </svg>`;
 
     let audioCtx = null;
     let currentPattern = PATTERNS[0];
-    let bpm = 58;
+    const bpm = 58; // beats per minute: a slow, steady toddler tempo
     let isPlaying = false;
     let softDaEnabled = true;
     let soundEnabled = true;
@@ -517,18 +412,11 @@
     let rafId = null;
 
     const tilesContainer = document.getElementById('tilesContainer');
-    const patternList = document.getElementById('patternList');
     const playBtn = document.getElementById('playBtn');
     const orb = document.getElementById('orb');
-    const speedSlow = document.getElementById('speedSlow');
-    const speedMed = document.getElementById('speedMed');
+    const newBtn = document.getElementById('newBtn');
     const toggleDa = document.getElementById('toggleDa');
     const toggleSound = document.getElementById('toggleSound');
-    const tabRhythm = document.getElementById('tabRhythm');
-    const tabPad = document.getElementById('tabPad');
-    const rhythmView = document.getElementById('rhythmView');
-    const padView = document.getElementById('padView');
-
     function ensureAudio() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -589,22 +477,17 @@
       return ((index + 0.5) / total) * 100;
     }
 
-    function renderPatterns() {
-      patternList.innerHTML = '';
-      PATTERNS.forEach(p => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pattern-btn' + (p.id === currentPattern.id ? ' active' : '');
-        btn.textContent = p.name;
-        btn.onclick = () => {
-          currentPattern = p;
-          currentBeat = 0;
-          renderPatterns();
-          renderTiles();
-          positionOrbAtBeat(0, 0);
-        };
-        patternList.appendChild(btn);
-      });
+    // Pick a different pattern at random. Keeps playing if already playing.
+    function newPattern() {
+      const others = PATTERNS.filter(p => p.id !== currentPattern.id);
+      currentPattern = others[Math.floor(Math.random() * others.length)];
+      currentBeat = 0;
+      renderTiles();
+      positionOrbAtBeat(0, 0);
+      if (isPlaying) {
+        lastBeatTime = performance.now();
+        fireBeat(0);
+      }
     }
 
     function renderTiles() {
@@ -704,16 +587,9 @@
       else startPlayback();
     };
 
-    speedSlow.onclick = () => {
-      bpm = 58;
-      speedSlow.classList.add('active');
-      speedMed.classList.remove('active');
-    };
-
-    speedMed.onclick = () => {
-      bpm = 76;
-      speedMed.classList.add('active');
-      speedSlow.classList.remove('active');
+    newBtn.onclick = () => {
+      ensureAudio();
+      newPattern();
     };
 
     toggleDa.onclick = () => {
@@ -728,48 +604,6 @@
       toggleSound.classList.toggle('active', soundEnabled);
     };
 
-    tabRhythm.onclick = () => {
-      tabRhythm.classList.add('active');
-      tabPad.classList.remove('active');
-      rhythmView.classList.remove('hidden');
-      padView.classList.add('hidden');
-    };
-
-    tabPad.onclick = () => {
-      stopPlayback();
-      tabPad.classList.add('active');
-      tabRhythm.classList.remove('active');
-      padView.classList.remove('hidden');
-      rhythmView.classList.add('hidden');
-    };
-
-    const PAD_NOTES = [130.81, 146.83, 164.81, 196.00, 220.00];
-    const PAD_COLORS = ['#FF6B57', '#38B2AC', '#FFB703', '#5A67D8', '#F687B3'];
-
-    function handlePadTouch(x, y) {
-      ensureAudio();
-      const rect = padView.getBoundingClientRect();
-      const relX = x - rect.left;
-      const relY = y - rect.top;
-      const idx = Math.floor(Math.random() * PAD_NOTES.length);
-      playWarmDrum(PAD_NOTES[idx], 0.3, 0.52);
-
-      const ripple = document.createElement('div');
-      ripple.className = 'ripple';
-      ripple.style.left = `${relX}px`;
-      ripple.style.top = `${relY}px`;
-      ripple.style.width = '110px';
-      ripple.style.height = '110px';
-      ripple.style.background = PAD_COLORS[idx];
-      padView.appendChild(ripple);
-      setTimeout(() => ripple.remove(), 750);
-    }
-
-    padView.addEventListener('pointerdown', (e) => {
-      handlePadTouch(e.clientX, e.clientY);
-    });
-
-    renderPatterns();
     renderTiles();
     positionOrbAtBeat(0, 0);
   </script>
