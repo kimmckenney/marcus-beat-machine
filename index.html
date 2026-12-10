@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Little Beat" />
@@ -49,10 +49,11 @@
     }
 
     .app {
-      max-width: 780px;
+      max-width: 1200px;
       margin: 0 auto;
-      min-height: 100%;
-      padding: 16px 16px 28px;
+      height: 100vh;
+      height: 100dvh;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -90,6 +91,8 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+      flex: 1;
+      min-height: 0;
     }
 
     .orb-track {
@@ -122,6 +125,8 @@
       display: grid;
       gap: 12px;
       width: 100%;
+      flex: 1;
+      min-height: 0;
     }
 
     .tiles.cols-2 { grid-template-columns: repeat(2, 1fr); }
@@ -139,7 +144,7 @@
       gap: 10px;
       cursor: pointer;
       transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
-      min-height: 145px;
+      min-height: 0;
     }
 
     .tile.clap {
@@ -169,8 +174,9 @@
 
     .tile-icon {
       width: 100%;
-      max-width: 104px;
-      aspect-ratio: 1;
+      flex: 1;
+      min-height: 0;
+      max-height: 180px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -259,58 +265,28 @@
       box-shadow: 0 8px 20px rgba(59, 66, 82, 0.25);
     }
 
-    .controls-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    .control-box {
-      background: var(--card);
-      border-radius: 20px;
-      padding: 12px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .control-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .pill-group {
-      display: flex;
-      gap: 6px;
-    }
-
-    .pill {
-      flex: 1;
-      border: 2px solid #EFE7DA;
-      background: #FAF6F0;
-      color: var(--text);
-      padding: 10px 8px;
-      border-radius: 12px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .pill.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #FFFFFF;
-    }
-
     @media (max-width: 520px) {
-      .tile { min-height: 120px; padding: 12px 4px; }
+      .tile { padding: 12px 4px; }
       .tile-label { font-size: 0.9rem; }
+    }
+
+    /* Upright phone: keep tiles a sensible height and centre everything */
+    @media (orientation: portrait) {
+      .stage-card { justify-content: center; }
+      .tiles { flex: 0 0 auto; }
+      .tile { min-height: 170px; }
+      .tile-icon { flex: 0 0 auto; height: 84px; }
+    }
+
+    /* Short screens: a phone turned sideways */
+    @media (max-height: 480px) {
+      .app { gap: 6px; padding-top: max(8px, env(safe-area-inset-top)); padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+      header p { display: none; }
+      header h1 { font-size: 1.1rem; }
+      .stage-card { padding: 8px 14px 12px; gap: 8px; border-radius: 22px; }
+      .orb-track { height: 38px; }
+      .tile { padding: 6px 4px; gap: 4px; }
+      .btn-play, .btn-new { padding: 11px 26px; }
     }
   </style>
 </head>
@@ -321,7 +297,7 @@
       <p>Marcus's Magic Beat Machine</p>
     </header>
 
-    <section id="rhythmView" style="display:flex; flex-direction:column; gap:14px;">
+    <section id="rhythmView" style="display:flex; flex-direction:column; flex:1; min-height:0;">
       <div class="stage-card">
         <div class="orb-track">
           <div class="orb" id="orb">
@@ -339,15 +315,6 @@
         </div>
       </div>
 
-      <div class="controls-grid">
-        <div class="control-box">
-          <div class="control-title">Sound</div>
-          <div class="pill-group">
-            <button class="pill active" id="toggleDa" type="button">Soft "Da": ON</button>
-            <button class="pill active" id="toggleSound" type="button">Sound: ON</button>
-          </div>
-        </div>
-      </div>
     </section>
 
   </div>
@@ -405,8 +372,6 @@
     let currentPattern = PATTERNS[0];
     const bpm = 58; // beats per minute: a slow, steady toddler tempo
     let isPlaying = false;
-    let softDaEnabled = true;
-    let soundEnabled = true;
     let currentBeat = 0;
     let lastBeatTime = 0;
     let rafId = null;
@@ -415,8 +380,6 @@
     const playBtn = document.getElementById('playBtn');
     const orb = document.getElementById('orb');
     const newBtn = document.getElementById('newBtn');
-    const toggleDa = document.getElementById('toggleDa');
-    const toggleSound = document.getElementById('toggleSound');
     function ensureAudio() {
       if (!audioCtx) {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -428,7 +391,6 @@
     }
 
     function playWarmDrum(freq = 165, duration = 0.24, volume = 0.55) {
-      if (!soundEnabled) return;
       ensureAudio();
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
@@ -444,30 +406,13 @@
       osc.stop(now + duration + 0.02);
     }
 
-    function playSoftDa() {
-      if (!soundEnabled || !softDaEnabled) return;
-      ensureAudio();
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(118, now);
-      osc.frequency.exponentialRampToValueAtTime(104, now + 0.16);
-      gain.gain.setValueAtTime(0.18, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.18);
-    }
-
     function triggerPulse(type) {
       document.body.classList.remove('pulse-clap', 'pulse-open');
       void document.body.offsetWidth;
       if (type === 'clap') {
         document.body.classList.add('pulse-clap');
         setTimeout(() => document.body.classList.remove('pulse-clap'), 180);
-      } else if (softDaEnabled) {
+      } else {
         document.body.classList.add('pulse-open');
         setTimeout(() => document.body.classList.remove('pulse-open'), 140);
       }
@@ -510,7 +455,6 @@
             playWarmDrum(170, 0.24, 0.55);
             triggerPulse('clap');
           } else {
-            playSoftDa();
             triggerPulse('open');
           }
         };
@@ -541,7 +485,6 @@
         playWarmDrum(170, 0.25, 0.58);
         triggerPulse('clap');
       } else {
-        playSoftDa();
         triggerPulse('open');
       }
     }
@@ -590,18 +533,6 @@
     newBtn.onclick = () => {
       ensureAudio();
       newPattern();
-    };
-
-    toggleDa.onclick = () => {
-      softDaEnabled = !softDaEnabled;
-      toggleDa.textContent = `Soft "Da": ${softDaEnabled ? 'ON' : 'OFF'}`;
-      toggleDa.classList.toggle('active', softDaEnabled);
-    };
-
-    toggleSound.onclick = () => {
-      soundEnabled = !soundEnabled;
-      toggleSound.textContent = `Sound: ${soundEnabled ? 'ON' : 'OFF'}`;
-      toggleSound.classList.toggle('active', soundEnabled);
     };
 
     renderTiles();

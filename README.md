@@ -8,7 +8,8 @@ A bouncing star moves across big "Clap" and "Open" tiles in time with a slow, st
 
 - **Play** starts and pauses the beat.
 - **New** picks a different clapping rhythm at random.
-- The sound buttons turn the soft "da" on open beats, or all sound, on and off.
+- Claps make a soft drum sound; open hands are silent.
+- Works upright or sideways; turning the phone sideways makes the hands biggest.
 
 ## Running it
 
