@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Little Beat" />
+  <meta name="theme-color" content="#FFF8EE" />
+  <title>Little Beat — Marcus's Magic Beat Machine</title>
+  <style>
+    :root {
+      --bg: #FFF8EE;
+      --card: #FFFFFF;
+      --text: #2D2A32;
+      --muted: #6E6A76;
+      --clap: #FF6B57;
+      --clap-soft: #FFE4DF;
+      --open: #38B2AC;
+      --open-soft: #E0F7F5;
+      --star: #FFB703;
+      --accent: #5A67D8;
+      --shadow: 0 10px 25px rgba(45, 42, 50, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      transition: background-color 0.14s ease-out;
+    }
+
+    body.pulse-clap {
+      background-color: #FFD7CF;
+    }
+
+    body.pulse-open {
+      background-color: #D4F3F0;
+    }
+
+    .app {
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100%;
+      padding: 16px 16px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 4.5vw, 2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .mode-tabs {
+      display: flex;
+      background: #EFE7DA;
+      padding: 5px;
+      border-radius: 16px;
+      gap: 6px;
+    }
+
+    .mode-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 12px 10px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--card);
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .stage-card {
+      background: var(--card);
+      border-radius: 28px;
+      padding: 20px 16px 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .orb-track {
+      position: relative;
+      height: 44px;
+      width: 100%;
+    }
+
+    .orb {
+      position: absolute;
+      top: 50%;
+      left: 12.5%;
+      width: 38px;
+      height: 38px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      will-change: left, transform;
+    }
+
+    .orb svg {
+      width: 36px;
+      height: 36px;
+      filter: drop-shadow(0 4px 8px rgba(255, 183, 3, 0.45));
+    }
+
+    .tiles {
+      display: grid;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .tiles.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .tiles.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .tiles.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+    .tile {
+      border: 3px solid transparent;
+      border-radius: 22px;
+      padding: 16px 8px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+      min-height: 145px;
+    }
+
+    .tile.clap {
+      background: var(--clap-soft);
+      color: #A82C1D;
+    }
+
+    .tile.open {
+      background: var(--open-soft);
+      color: #1D6E69;
+    }
+
+    .tile.active {
+      transform: scale(1.06);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .tile.clap.active {
+      border-color: var(--clap);
+      background: #FFD0C7;
+    }
+
+    .tile.open.active {
+      border-color: var(--open);
+      background: #C2EFEA;
+    }
+
+    .tile-icon {
+      width: 72px;
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tile-icon svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .tile.clap.active .hand-left {
+      transform: translateX(5px) rotate(8deg);
+      transform-origin: center;
+    }
+    .tile.clap.active .hand-right {
+      transform: translateX(-5px) rotate(-8deg);
+      transform-origin: center;
+    }
+    .tile.clap .sparkles {
+      opacity: 0;
+      transition: opacity 0.1s ease;
+    }
+    .tile.clap.active .sparkles {
+      opacity: 1;
+    }
+
+    .tile.open.active .open-left {
+      transform: translateX(-4px) rotate(-8deg);
+      transform-origin: center;
+    }
+    .tile.open.active .open-right {
+      transform: translateX(4px) rotate(8deg);
+      transform-origin: center;
+    }
+
+    .tile-label {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .play-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-play {
+      flex: 1;
+      max-width: 320px;
+      border: none;
+      border-radius: 20px;
+      padding: 18px 24px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--clap);
+      box-shadow: 0 8px 20px rgba(255, 107, 87, 0.35);
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .btn-play:active {
+      transform: scale(0.97);
+    }
+
+    .btn-play.playing {
+      background: #3B4252;
+      box-shadow: 0 8px 20px rgba(59, 66, 82, 0.25);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .control-box {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .pill {
+      flex: 1;
+      border: 2px solid #EFE7DA;
+      background: #FAF6F0;
+      color: var(--text);
+      padding: 10px 8px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .patterns-card {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pattern-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .pattern-btn {
+      border: 2px solid #EFE7DA;
+      background: #FAF6F0;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .pattern-btn.active {
+      background: #2D2A32;
+      border-color: #2D2A32;
+      color: #FFFFFF;
+    }
+
+    .pad-stage {
+      flex: 1;
+      min-height: 400px;
+      background: linear-gradient(135deg, #FFF0E5 0%, #E6F8F6 50%, #F2EEFF 100%);
+      border-radius: 28px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .pad-hint {
+      text-align: center;
+      pointer-events: none;
+      padding: 20px;
+    }
+
+    .pad-hint h2 {
+      margin: 0;
+      font-size: 1.5rem;
+      color: var(--text);
+    }
+
+    .pad-hint p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0.85;
+      pointer-events: none;
+      animation: rippleAnim 0.7s ease-out forwards;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: translate(-50%, -50%) scale(2.8);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .tile { min-height: 120px; padding: 12px 4px; }
+      .tile-icon { width: 56px; height: 56px; }
+      .tile-label { font-size: 0.9rem; }
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>Little Beat</h1>
+      <p>Marcus's Magic Beat Machine</p>
+    </header>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tabRhythm" type="button">Clap Together</button>
+      <button class="mode-tab" id="tabPad" type="button">Magic Pad</button>
+    </div>
+
+    <section id="rhythmView" style="display:flex; flex-direction:column; gap:14px;">
+      <div class="stage-card">
+        <div class="orb-track">
+          <div class="orb" id="orb">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M20 3L24.8 13.6L36.5 15L27.8 23L30.2 34.5L20 28.7L9.8 34.5L12.2 23L3.5 15L15.2 13.6L20 3Z" fill="#FFB703" stroke="#E09F00" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="tiles cols-2" id="tilesContainer"></div>
+
+        <div class="play-row">
+          <button class="btn-play" id="playBtn" type="button">Play</button>
+        </div>
+      </div>
+
+      <div class="patterns-card">
+        <div class="control-title">Clapping Patterns</div>
+        <div class="pattern-list" id="patternList"></div>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-box">
+          <div class="control-title">Speed</div>
+          <div class="pill-group">
+            <button class="pill active" id="speedSlow" type="button">Slow (58)</button>
+            <button class="pill" id="speedMed" type="button">Medium (76)</button>
+          </div>
+        </div>
+        <div class="control-box">
+          <div class="control-title">Sound Options</div>
+          <div class="pill-group">
+            <button class="pill active" id="toggleDa" type="button">Soft "Da": ON</button>
+            <button class="pill active" id="toggleSound" type="button">Sound: ON</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="padView" class="pad-stage hidden">
+      <div class="pad-hint">
+        <h2>Tap Anywhere!</h2>
+        <p>Warm drums and colorful ripples</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PATTERNS = [
+      { id: 'clap-open', name: 'Clap, Open (2/4)', beats: ['clap', 'open'] },
+      { id: 'two-claps', name: 'Two Claps (4/4)', beats: ['clap', 'clap', 'open', 'open'] },
+      { id: 'waltz', name: 'Waltz (3/4)', beats: ['clap', 'open', 'open'] },
+      { id: 'three-claps', name: 'Three Claps (4/4)', beats: ['clap', 'clap', 'clap', 'open'] },
+      { id: 'steady', name: 'Steady Claps (4/4)', beats: ['clap', 'clap', 'clap', 'clap'] }
+    ];
+
+    const CLAP_SVG = `
+      <svg viewBox="0 0 80 80" fill="none">
+        <g class="sparkles" stroke="#FF6B57" stroke-width="3.5" stroke-linecap="round">
+          <line x1="40" y1="8" x2="40" y2="16"/>
+          <line x1="22" y1="14" x2="27" y2="20"/>
+          <line x1="58" y1="14" x2="53" y2="20"/>
+        </g>
+        <g class="hand-left" style="transition: transform 0.1s ease;">
+          <path d="M16 48C14 40 19 28 26 25C29 24 32 27 33 32L36 45C37 52 33 60 25 60C19 60 17 54 16 48Z" fill="#FF9F7A" stroke="#A82C1D" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+        <g class="hand-right" style="transition: transform 0.1s ease;">
+          <path d="M64 48C66 40 61 28 54 25C51 24 48 27 47 32L44 45C43 52 47 60 55 60C61 60 63 54 64 48Z" fill="#FF9F7A" stroke="#A82C1D" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+      </svg>`;
+
+    const OPEN_SVG = `
+      <svg viewBox="0 0 80 80" fill="none">
+        <g class="open-left" style="transition: transform 0.15s ease;">
+          <path d="M26 56C17 56 12 48 12 39C12 31 16 26 20 26C23 26 25 30 25 35L26 42L31 32C33 29 36 30 36 34L33 48C32 53 29 56 26 56Z" fill="#7CE0D6" stroke="#1D6E69" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+        <g class="open-right" style="transition: transform 0.15s ease;">
+          <path d="M54 56C63 56 68 48 68 39C68 31 64 26 60 26C57 26 55 30 55 35L54 42L49 32C47 29 44 30 44 34L47 48C48 53 51 56 54 56Z" fill="#7CE0D6" stroke="#1D6E69" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+      </svg>`;
+
+    let audioCtx = null;
+    let currentPattern = PATTERNS[0];
+    let bpm = 58;
+    let isPlaying = false;
+    let softDaEnabled = true;
+    let soundEnabled = true;
+    let currentBeat = 0;
+    let lastBeatTime = 0;
+    let rafId = null;
+
+    const tilesContainer = document.getElementById('tilesContainer');
+    const patternList = document.getElementById('patternList');
+    const playBtn = document.getElementById('playBtn');
+    const orb = document.getElementById('orb');
+    const speedSlow = document.getElementById('speedSlow');
+    const speedMed = document.getElementById('speedMed');
+    const toggleDa = document.getElementById('toggleDa');
+    const toggleSound = document.getElementById('toggleSound');
+    const tabRhythm = document.getElementById('tabRhythm');
+    const tabPad = document.getElementById('tabPad');
+    const rhythmView = document.getElementById('rhythmView');
+    const padView = document.getElementById('padView');
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playWarmDrum(freq = 165, duration = 0.24, volume = 0.55) {
+      if (!soundEnabled) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.48, now + duration);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playSoftDa() {
+      if (!soundEnabled || !softDaEnabled) return;
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(104, now + 0.16);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+
+    function triggerPulse(type) {
+      document.body.classList.remove('pulse-clap', 'pulse-open');
+      void document.body.offsetWidth;
+      if (type === 'clap') {
+        document.body.classList.add('pulse-clap');
+        setTimeout(() => document.body.classList.remove('pulse-clap'), 180);
+      } else if (softDaEnabled) {
+        document.body.classList.add('pulse-open');
+        setTimeout(() => document.body.classList.remove('pulse-open'), 140);
+      }
+    }
+
+    function getTileCenterPercent(index, total) {
+      return ((index + 0.5) / total) * 100;
+    }
+
+    function renderPatterns() {
+      patternList.innerHTML = '';
+      PATTERNS.forEach(p => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pattern-btn' + (p.id === currentPattern.id ? ' active' : '');
+        btn.textContent = p.name;
+        btn.onclick = () => {
+          currentPattern = p;
+          currentBeat = 0;
+          renderPatterns();
+          renderTiles();
+          positionOrbAtBeat(0, 0);
+        };
+        patternList.appendChild(btn);
+      });
+    }
+
+    function renderTiles() {
+      const n = currentPattern.beats.length;
+      tilesContainer.className = `tiles cols-${n}`;
+      tilesContainer.innerHTML = '';
+      currentPattern.beats.forEach((type, idx) => {
+        const tile = document.createElement('button');
+        tile.type = 'button';
+        tile.className = `tile ${type}`;
+        tile.dataset.index = idx;
+        tile.innerHTML = `
+          <div class="tile-icon">${type === 'clap' ? CLAP_SVG : OPEN_SVG}</div>
+          <div class="tile-label">${type === 'clap' ? 'Clap' : 'Open'}</div>
+        `;
+        tile.onclick = () => {
+          ensureAudio();
+          highlightTile(idx);
+          if (type === 'clap') {
+            playWarmDrum(170, 0.24, 0.55);
+            triggerPulse('clap');
+          } else {
+            playSoftDa();
+            triggerPulse('open');
+          }
+        };
+        tilesContainer.appendChild(tile);
+      });
+    }
+
+    function highlightTile(index) {
+      const tiles = tilesContainer.querySelectorAll('.tile');
+      tiles.forEach((t, i) => t.classList.toggle('active', i === index));
+    }
+
+    function positionOrbAtBeat(beatIndex, progress) {
+      const total = currentPattern.beats.length;
+      const nextIndex = (beatIndex + 1) % total;
+      const startX = getTileCenterPercent(beatIndex, total);
+      const endX = getTileCenterPercent(nextIndex, total);
+      const x = startX + (endX - startX) * progress;
+      const arc = Math.sin(progress * Math.PI) * 18;
+      orb.style.left = `${x}%`;
+      orb.style.transform = `translate(-50%, calc(-50% - ${arc}px))`;
+    }
+
+    function fireBeat(index) {
+      const type = currentPattern.beats[index];
+      highlightTile(index);
+      if (type === 'clap') {
+        playWarmDrum(170, 0.25, 0.58);
+        triggerPulse('clap');
+      } else {
+        playSoftDa();
+        triggerPulse('open');
+      }
+    }
+
+    function tick(now) {
+      if (!isPlaying) return;
+      const beatMs = (60 / bpm) * 1000;
+      const elapsed = now - lastBeatTime;
+
+      if (elapsed >= beatMs) {
+        lastBeatTime = now - (elapsed % beatMs);
+        currentBeat = (currentBeat + 1) % currentPattern.beats.length;
+        fireBeat(currentBeat);
+      }
+
+      const progress = Math.min((now - lastBeatTime) / beatMs, 1);
+      positionOrbAtBeat(currentBeat, progress);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function startPlayback() {
+      ensureAudio();
+      isPlaying = true;
+      currentBeat = 0;
+      lastBeatTime = performance.now();
+      playBtn.textContent = 'Pause';
+      playBtn.classList.add('playing');
+      fireBeat(0);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      playBtn.textContent = 'Play';
+      playBtn.classList.remove('playing');
+      tilesContainer.querySelectorAll('.tile').forEach(t => t.classList.remove('active'));
+      positionOrbAtBeat(0, 0);
+    }
+
+    playBtn.onclick = () => {
+      if (isPlaying) stopPlayback();
+      else startPlayback();
+    };
+
+    speedSlow.onclick = () => {
+      bpm = 58;
+      speedSlow.classList.add('active');
+      speedMed.classList.remove('active');
+    };
+
+    speedMed.onclick = () => {
+      bpm = 76;
+      speedMed.classList.add('active');
+      speedSlow.classList.remove('active');
+    };
+
+    toggleDa.onclick = () => {
+      softDaEnabled = !softDaEnabled;
+      toggleDa.textContent = `Soft "Da": ${softDaEnabled ? 'ON' : 'OFF'}`;
+      toggleDa.classList.toggle('active', softDaEnabled);
+    };
+
+    toggleSound.onclick = () => {
+      soundEnabled = !soundEnabled;
+      toggleSound.textContent = `Sound: ${soundEnabled ? 'ON' : 'OFF'}`;
+      toggleSound.classList.toggle('active', soundEnabled);
+    };
+
+    tabRhythm.onclick = () => {
+      tabRhythm.classList.add('active');
+      tabPad.classList.remove('active');
+      rhythmView.classList.remove('hidden');
+      padView.classList.add('hidden');
+    };
+
+    tabPad.onclick = () => {
+      stopPlayback();
+      tabPad.classList.add('active');
+      tabRhythm.classList.remove('active');
+      padView.classList.remove('hidden');
+      rhythmView.classList.add('hidden');
+    };
+
+    const PAD_NOTES = [130.81, 146.83, 164.81, 196.00, 220.00];
+    const PAD_COLORS = ['#FF6B57', '#38B2AC', '#FFB703', '#5A67D8', '#F687B3'];
+
+    function handlePadTouch(x, y) {
+      ensureAudio();
+      const rect = padView.getBoundingClientRect();
+      const relX = x - rect.left;
+      const relY = y - rect.top;
+      const idx = Math.floor(Math.random() * PAD_NOTES.length);
+      playWarmDrum(PAD_NOTES[idx], 0.3, 0.52);
+
+      const ripple = document.createElement('div');
+      ripple.className = 'ripple';
+      ripple.style.left = `${relX}px`;
+      ripple.style.top = `${relY}px`;
+      ripple.style.width = '110px';
+      ripple.style.height = '110px';
+      ripple.style.background = PAD_COLORS[idx];
+      padView.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 750);
+    }
+
+    padView.addEventListener('pointerdown', (e) => {
+      handlePadTouch(e.clientX, e.clientY);
+    });
+
+    renderPatterns();
+    renderTiles();
+    positionOrbAtBeat(0, 0);
+  </script>
+</body>
+</html>
